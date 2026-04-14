@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPMC Lab Exam Notes – 8086 & 8051</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+  :root {
+    --bg: #0d0f1a;
+    --surface: #151828;
+    --surface2: #1c2038;
+    --border: #2a2f4a;
+    --accent: #5e72f0;
+    --accent2: #f0a830;
+    --accent3: #3ecf8e;
+    --accent4: #f05e72;
+    --text: #d8ddf5;
+    --muted: #7a82a6;
+    --code-bg: #0a0c16;
+    --highlight: #5e72f020;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d0f1a 0%, #1a1f3a 50%, #0d1428 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 2rem 2rem 1.5rem;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 30px #0008;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  header p { color: var(--muted); font-size: 0.82rem; margin-top: 0.2rem; }
+
+  /* ── NAV TABS ── */
+  nav {
+    display: flex; gap: 0.4rem; margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  nav button {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); padding: 0.4rem 1rem;
+    border-radius: 6px; cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 600;
+    transition: all 0.2s;
+  }
+  nav button:hover { border-color: var(--accent); color: var(--text); }
+  nav button.active {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.4rem;
+    margin-bottom: 1.2rem;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; margin-bottom: 0.8rem;
+    color: var(--accent2);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .card-title::before {
+    content: ''; display: block;
+    width: 3px; height: 1rem; background: var(--accent2);
+    border-radius: 2px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.3rem; color: var(--accent3);
+    margin: 1.8rem 0 1rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  h2::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    font-size: 0.95rem; color: var(--accent);
+    margin: 1rem 0 0.5rem;
+  }
+
+  /* ── CODE BLOCKS ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 1rem 1.2rem;
+    overflow-x: auto; margin: 0.8rem 0;
+    position: relative;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; line-height: 1.7;
+    color: #c5cfff;
+  }
+  .cm { color: #6a7093; font-style: italic; }          /* comment */
+  .kw { color: #5e72f0; font-weight: 600; }             /* keyword/mnemonic */
+  .reg { color: #f0a830; }                              /* register */
+  .num { color: #3ecf8e; }                              /* number/address */
+  .lbl { color: #f05e72; font-weight: 600; }            /* label */
+  .str { color: #f0a830; }                              /* string */
+
+  /* ── TABLES ── */
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 0.8rem 0; font-size: 0.82rem;
+  }
+  th {
+    background: var(--surface2); color: var(--accent3);
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    padding: 0.5rem 0.8rem; text-align: left;
+    border: 1px solid var(--border);
+  }
+  td { padding: 0.45rem 0.8rem; border: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #ffffff05; }
+  tr:hover td { background: var(--highlight); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; padding: 0.15rem 0.5rem;
+    border-radius: 4px; margin: 0.15rem;
+  }
+  .badge-blue { background: #5e72f030; color: var(--accent); border: 1px solid var(--accent); }
+  .badge-green { background: #3ecf8e20; color: var(--accent3); border: 1px solid var(--accent3); }
+  .badge-yellow { background: #f0a83020; color: var(--accent2); border: 1px solid var(--accent2); }
+  .badge-red { background: #f05e7220; color: var(--accent4); border: 1px solid var(--accent4); }
+
+  /* ── CALLOUTS ── */
+  .tip {
+    background: #3ecf8e10; border-left: 3px solid var(--accent3);
+    border-radius: 0 8px 8px 0; padding: 0.7rem 1rem;
+    margin: 0.8rem 0; font-size: 0.85rem;
+  }
+  .warn {
+    background: #f0a83010; border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0; padding: 0.7rem 1rem;
+    margin: 0.8rem 0; font-size: 0.85rem;
+  }
+  .note {
+    background: #5e72f010; border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0; padding: 0.7rem 1rem;
+    margin: 0.8rem 0; font-size: 0.85rem;
+  }
+
+  /* ── GRID ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width:700px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* ── FORMULA BOX ── */
+  .formula {
+    background: var(--surface2); border: 1px solid var(--accent2);
+    border-radius: 8px; padding: 0.8rem 1.2rem;
+    margin: 0.8rem 0; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; color: var(--accent2);
+  }
+
+  p { margin: 0.4rem 0; font-size: 0.88rem; }
+  ul { padding-left: 1.2rem; font-size: 0.87rem; }
+  ul li { margin: 0.25rem 0; }
+  strong { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ MPMC Lab Exam Notes — 8086 &amp; 8051</h1>
+  <p>Complete coding reference · Addressing modes · Instruction sets · Sample programs with comments · Timer calculations</p>
+  <nav>
+    <button class="active" onclick="show('s8086-asm')">8086 Programs</button>
+    <button onclick="show('s8086-ref')">8086 Reference</button>
+    <button onclick="show('s8051-basics')">8051 Basics</button>
+    <button onclick="show('s8051-io')">8051 I/O &amp; Ports</button>
+    <button onclick="show('s8051-timers')">Timers</button>
+    <button onclick="show('s8051-serial')">Serial Comm</button>
+    <button onclick="show('s8051-lcd')">LCD Interface</button>
+  </nav>
+</header>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 1 — 8086 PROGRAMS
+════════════════════════════════════════════════════ -->
+<div id="s8086-asm" class="section active">
+
+<h2>8086 — Arithmetic Programs</h2>
+
+<!-- 8-bit Add without carry -->
+<div class="card">
+  <div class="card-title">8-bit Addition WITHOUT Carry</div>
+  <pre><code><span class="cm">; Store result in AL. No carry check needed.</span>
+<span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="num">8500H</span>]   <span class="cm">; AL = first operand from memory</span>
+<span class="kw">MOV</span> <span class="reg">BL</span>, [<span class="num">8501H</span>]   <span class="cm">; BL = second operand from memory</span>
+<span class="kw">ADD</span> <span class="reg">AL</span>, <span class="reg">BL</span>        <span class="cm">; AL = AL + BL (result in AL)</span>
+<span class="kw">MOV</span> [<span class="num">8502H</span>], <span class="reg">AL</span>   <span class="cm">; store result</span>
+<span class="kw">HLT</span>               <span class="cm">; stop execution</span></code></pre>
+  <div class="tip">Memory: Input @ 8500H, 8501H → Output @ 8502H. Example: 07+04 = 0BH</div>
+</div>
+
+<!-- 8-bit Add WITH carry -->
+<div class="card">
+  <div class="card-title">8-bit Addition WITH Carry (result + carry flag)</div>
+  <pre><code><span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="num">8500H</span>]   <span class="cm">; AL = first byte</span>
+<span class="kw">MOV</span> <span class="reg">BL</span>, [<span class="num">8501H</span>]   <span class="cm">; BL = second byte</span>
+<span class="kw">MOV</span> <span class="reg">CL</span>, <span class="num">00H</span>       <span class="cm">; CL will hold carry (0 or 1)</span>
+<span class="kw">ADD</span> <span class="reg">AL</span>, <span class="reg">BL</span>        <span class="cm">; add; CF set if overflow</span>
+<span class="kw">JNC</span> <span class="lbl">L1</span>            <span class="cm">; jump if NO carry</span>
+<span class="kw">INC</span> <span class="reg">CL</span>            <span class="cm">; carry occurred → CL = 1</span>
+<span class="lbl">L1</span>: <span class="kw">MOV</span> [<span class="num">8502H</span>], <span class="reg">AL</span>  <span class="cm">; store sum</span>
+<span class="kw">MOV</span> [<span class="num">8503H</span>], <span class="reg">CL</span>   <span class="cm">; store carry</span>
+<span class="kw">HLT</span></code></pre>
+</div>
+
+<!-- 16-bit Add without carry -->
+<div class="card">
+  <div class="card-title">16-bit Addition WITHOUT Carry</div>
+  <pre><code><span class="kw">MOV</span> <span class="reg">AX</span>, <span class="num">1234H</span>     <span class="cm">; load 16-bit value into AX</span>
+<span class="kw">MOV</span> <span class="reg">BX</span>, <span class="num">5678H</span>     <span class="cm">; load 16-bit value into BX</span>
+<span class="kw">ADD</span> <span class="reg">AX</span>, <span class="reg">BX</span>        <span class="cm">; AX = AX + BX</span>
+<span class="kw">HLT</span>               <span class="cm">; result = 68ACH in AX</span>
+
+<span class="cm">; --- OR from memory ---</span>
+<span class="kw">MOV</span> <span class="reg">AX</span>, [<span class="num">3000H</span>]   <span class="cm">; low word from 3000H</span>
+<span class="kw">MOV</span> <span class="reg">BX</span>, [<span class="num">3002H</span>]   <span class="cm">; high word from 3002H</span>
+<span class="kw">ADD</span> <span class="reg">AX</span>, <span class="reg">BX</span>
+<span class="kw">MOV</span> [<span class="num">3004H</span>], <span class="reg">AX</span>   <span class="cm">; store result</span>
+<span class="kw">HLT</span></code></pre>
+</div>
+
+<!-- 16-bit Add WITH carry -->
+<div class="card">
+  <div class="card-title">16-bit Addition WITH Carry</div>
+  <pre><code><span class="kw">MOV</span> <span class="reg">CX</span>, <span class="num">0000H</span>     <span class="cm">; CX = carry register (16-bit)</span>
+<span class="kw">MOV</span> <span class="reg">AX</span>, [<span class="num">3000H</span>]   <span class="cm">; first operand</span>
+<span class="kw">MOV</span> <span class="reg">BX</span>, [<span class="num">3002H</span>]   <span class="cm">; second operand</span>
+<span class="kw">ADD</span> <span class="reg">AX</span>, <span class="reg">BX</span>        <span class="cm">; add them</span>
+<span class="kw">JNC</span> <span class="lbl">L1</span>            <span class="cm">; if no carry, skip</span>
+<span class="kw">INC</span> <span class="reg">CX</span>            <span class="cm">; carry → CX = 1</span>
+<span class="lbl">L1</span>: <span class="kw">MOV</span> [<span class="num">3004H</span>], <span class="reg">AX</span>  <span class="cm">; store sum</span>
+<span class="kw">MOV</span> [<span class="num">3006H</span>], <span class="reg">CX</span>   <span class="cm">; store carry</span>
+<span class="kw">HLT</span></code></pre>
+</div>
+
+<!-- 8-bit Sub without borrow -->
+<div class="card">
+  <div class="card-title">8-bit Subtraction WITHOUT Borrow</div>
+  <pre><code><span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="num">8500H</span>]   <span class="cm">; AL = minuend</span>
+<span class="kw">MOV</span> <span class="reg">BL</span>, [<span class="num">8501H</span>]   <span class="cm">; BL = subtrahend</span>
+<span class="kw">SUB</span> <span class="reg">AL</span>, <span class="reg">BL</span>        <span class="cm">; AL = AL - BL</span>
+<span class="kw">MOV</span> [<span class="num">8502H</span>], <span class="reg">AL</span>   <span class="cm">; store difference</span>
+<span class="kw">HLT</span>               <span class="cm">; 07-04 = 03H</span></code></pre>
+</div>
+
+<!-- 16-bit Sub with borrow -->
+<div class="card">
+  <div class="card-title">16-bit Subtraction WITH Borrow</div>
+  <pre><code><span class="kw">MOV</span> <span class="reg">CX</span>, <span class="num">0000H</span>     <span class="cm">; CX = borrow</span>
+<span class="kw">MOV</span> <span class="reg">AX</span>, [<span class="num">3000H</span>]   <span class="cm">; minuend</span>
+<span class="kw">MOV</span> <span class="reg">BX</span>, [<span class="num">3002H</span>]   <span class="cm">; subtrahend</span>
+<span class="kw">SUB</span> <span class="reg">AX</span>, <span class="reg">BX</span>        <span class="cm">; AX = AX - BX (CF=1 if borrow)</span>
+<span class="kw">JNC</span> <span class="lbl">L1</span>            <span class="cm">; if no borrow, skip</span>
+<span class="kw">INC</span> <span class="reg">CX</span>            <span class="cm">; borrow → CX = 1</span>
+<span class="lbl">L1</span>: <span class="kw">MOV</span> [<span class="num">3004H</span>], <span class="reg">AX</span>
+<span class="kw">MOV</span> [<span class="num">3006H</span>], <span class="reg">CX</span>
+<span class="kw">HLT</span></code></pre>
+  <div class="note">CF (Carry Flag) acts as BORROW flag in subtraction. CF=1 → borrow occurred.</div>
+</div>
+
+<!-- 8-bit multiplication -->
+<div class="card">
+  <div class="card-title">8-bit Multiplication (MUL)</div>
+  <pre><code><span class="cm">; MUL always multiplies AL × operand → result in AX</span>
+<span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="num">8500H</span>]   <span class="cm">; AL = multiplicand</span>
+<span class="kw">MOV</span> <span class="reg">BL</span>, [<span class="num">8501H</span>]   <span class="cm">; BL = multiplier</span>
+<span class="kw">MUL</span> <span class="reg">BL</span>            <span class="cm">; AX = AL × BL  (16-bit result)</span>
+<span class="kw">MOV</span> [<span class="num">8502H</span>], <span class="reg">AL</span>   <span class="cm">; store low byte</span>
+<span class="kw">MOV</span> [<span class="num">8503H</span>], <span class="reg">AH</span>   <span class="cm">; store high byte</span>
+<span class="kw">HLT</span>
+<span class="cm">; Example: FFH × FFH = FE01H → AL=01, AH=FEH</span></code></pre>
+  <div class="warn"><strong>8-bit MUL:</strong> AL × r8 → result in AX &nbsp;|&nbsp; <strong>16-bit MUL:</strong> AX × r16 → result in DX:AX</div>
+</div>
+
+<!-- 16-bit by 8-bit division -->
+<div class="card">
+  <div class="card-title">Division: 16-bit ÷ 8-bit (DIV)</div>
+  <pre><code><span class="cm">; AX ÷ BL → Quotient in AL, Remainder in AH</span>
+<span class="kw">MOV</span> <span class="reg">AX</span>, [<span class="num">8500H</span>]   <span class="cm">; AX = 16-bit dividend (FFFFh)</span>
+<span class="kw">MOV</span> <span class="reg">BL</span>, [<span class="num">8502H</span>]   <span class="cm">; BL = 8-bit divisor (05h)</span>
+<span class="kw">DIV</span> <span class="reg">BL</span>            <span class="cm">; AL = quotient, AH = remainder</span>
+<span class="kw">MOV</span> [<span class="num">8503H</span>], <span class="reg">AL</span>   <span class="cm">; store quotient</span>
+<span class="kw">MOV</span> [<span class="num">8504H</span>], <span class="reg">AH</span>   <span class="cm">; store remainder</span>
+<span class="kw">HLT</span>
+<span class="cm">; FFFFh ÷ 05h → Q=33H, R=00H</span></code></pre>
+</div>
+
+<h2>8086 — Array Programs</h2>
+
+<!-- Sum and Average using loop -->
+<div class="card">
+  <div class="card-title">Sum &amp; Average of N Numbers (using LOOP / ROR / ROL)</div>
+  <pre><code><span class="cm">; Sum of 6 numbers stored from 8500H</span>
+<span class="kw">MOV</span> <span class="reg">CX</span>, <span class="num">0006H</span>     <span class="cm">; counter = 6</span>
+<span class="kw">XOR</span> <span class="reg">BX</span>, <span class="reg">BX</span>        <span class="cm">; BX = 0 (running sum)</span>
+<span class="kw">MOV</span> <span class="reg">SI</span>, <span class="num">8500H</span>     <span class="cm">; SI points to array start</span>
+<span class="lbl">L1</span>: <span class="kw">MOV</span> <span class="reg">AX</span>, [<span class="reg">SI</span>]   <span class="cm">; load 16-bit element</span>
+<span class="kw">ADD</span> <span class="reg">BX</span>, <span class="reg">AX</span>        <span class="cm">; add to sum</span>
+<span class="kw">INC</span> <span class="reg">SI</span>            <span class="cm">; next byte (use INC SI twice for 16-bit)</span>
+<span class="kw">INC</span> <span class="reg">SI</span>
+<span class="kw">LOOP</span> <span class="lbl">L1</span>           <span class="cm">; CX-- and jump if CX≠0</span>
+<span class="kw">MOV</span> <span class="reg">AX</span>, <span class="reg">BX</span>        <span class="cm">; AX = sum</span>
+<span class="kw">MOV</span> <span class="reg">CX</span>, <span class="num">0006H</span>     <span class="cm">; CX = N (for division)</span>
+<span class="kw">DIV</span> <span class="reg">CL</span>            <span class="cm">; AL = average, AH = remainder</span>
+<span class="kw">MOV</span> [<span class="num">850CH</span>], <span class="reg">AX</span>   <span class="cm">; store average</span>
+<span class="kw">HLT</span></code></pre>
+  <div class="tip"><strong>LOOP</strong> = decrements CX, jumps to label if CX ≠ 0. Equivalent to <code>DEC CX; JNZ</code></div>
+</div>
+
+<!-- Check positive/negative, odd/even -->
+<div class="card">
+  <div class="card-title">Check Positive/Negative &amp; Odd/Even</div>
+  <div class="grid2">
+    <div>
+      <h3>Positive / Negative</h3>
+      <pre><code><span class="cm">; If MSB=1 → Negative, else Positive</span>
+<span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="num">8500H</span>]
+<span class="kw">AND</span> <span class="reg">AL</span>, <span class="num">80H</span>       <span class="cm">; mask bit 7 (sign bit)</span>
+<span class="kw">JZ</span>  <span class="lbl">POS</span>           <span class="cm">; if zero → positive</span>
+<span class="kw">MOV</span> [<span class="num">8501H</span>], <span class="num">01H</span>  <span class="cm">; 01 = Negative</span>
+<span class="kw">JMP</span> <span class="lbl">DONE</span>
+<span class="lbl">POS</span>: <span class="kw">MOV</span> [<span class="num">8501H</span>], <span class="num">00H</span>  <span class="cm">; 00 = Positive</span>
+<span class="lbl">DONE</span>: <span class="kw">HLT</span></code></pre>
+    </div>
+    <div>
+      <h3>Odd / Even</h3>
+      <pre><code><span class="cm">; If bit0=0 → Even, else Odd</span>
+<span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="num">8500H</span>]
+<span class="kw">AND</span> <span class="reg">AL</span>, <span class="num">01H</span>       <span class="cm">; mask LSB</span>
+<span class="kw">JZ</span>  <span class="lbl">EVEN</span>          <span class="cm">; if zero → even</span>
+<span class="kw">MOV</span> [<span class="num">8501H</span>], <span class="num">01H</span>  <span class="cm">; 01 = Odd</span>
+<span class="kw">JMP</span> <span class="lbl">DONE</span>
+<span class="lbl">EVEN</span>: <span class="kw">MOV</span> [<span class="num">8501H</span>], <span class="num">00H</span> <span class="cm">; 00 = Even</span>
+<span class="lbl">DONE</span>: <span class="kw">HLT</span></code></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Sort ascending using bubble sort -->
+<div class="card">
+  <div class="card-title">Sorting (Ascending) — Bubble Sort &amp; Find Min/Max</div>
+  <pre><code><span class="cm">; Bubble Sort — Ascending, N=5 elements at 8500H</span>
+<span class="kw">MOV</span> <span class="reg">CX</span>, <span class="num">0004H</span>     <span class="cm">; outer loop = N-1 passes</span>
+<span class="lbl">OUTER</span>: <span class="kw">MOV</span> <span class="reg">SI</span>, <span class="num">8500H</span>  <span class="cm">; SI = start of array</span>
+<span class="kw">MOV</span> <span class="reg">DX</span>, <span class="reg">CX</span>        <span class="cm">; DX = inner count</span>
+<span class="lbl">INNER</span>: <span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="reg">SI</span>]  <span class="cm">; load current element</span>
+<span class="kw">MOV</span> <span class="reg">BL</span>, [<span class="reg">SI</span>+<span class="num">1</span>]    <span class="cm">; load next element</span>
+<span class="kw">CMP</span> <span class="reg">AL</span>, <span class="reg">BL</span>        <span class="cm">; compare them</span>
+<span class="kw">JBE</span> <span class="lbl">SKIP</span>          <span class="cm">; if AL≤BL, no swap needed</span>
+<span class="kw">XCHG</span> <span class="reg">AL</span>, <span class="reg">BL</span>       <span class="cm">; swap</span>
+<span class="kw">MOV</span> [<span class="reg">SI</span>], <span class="reg">AL</span>
+<span class="kw">MOV</span> [<span class="reg">SI</span>+<span class="num">1</span>], <span class="reg">BL</span>
+<span class="lbl">SKIP</span>: <span class="kw">INC</span> <span class="reg">SI</span>       <span class="cm">; move to next pair</span>
+<span class="kw">DEC</span> <span class="reg">DX</span>            <span class="cm">; inner counter--</span>
+<span class="kw">JNZ</span> <span class="lbl">INNER</span>         <span class="cm">; repeat inner loop</span>
+<span class="kw">LOOP</span> <span class="lbl">OUTER</span>         <span class="cm">; outer loop</span>
+<span class="kw">HLT</span>
+
+<span class="cm">; ——— Find MAX from array ———</span>
+<span class="kw">MOV</span> <span class="reg">SI</span>, <span class="num">8500H</span>      <span class="cm">; point to array</span>
+<span class="kw">MOV</span> <span class="reg">CX</span>, <span class="num">0004H</span>      <span class="cm">; count - 1</span>
+<span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="reg">SI</span>]       <span class="cm">; assume first is max</span>
+<span class="lbl">LX</span>: <span class="kw">INC</span> <span class="reg">SI</span>
+<span class="kw">CMP</span> <span class="reg">AL</span>, [<span class="reg">SI</span>]       <span class="cm">; compare with next</span>
+<span class="kw">JAE</span> <span class="lbl">NEXT</span>           <span class="cm">; if AL >= [SI], keep AL</span>
+<span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="reg">SI</span>]       <span class="cm">; update max</span>
+<span class="lbl">NEXT</span>: <span class="kw">LOOP</span> <span class="lbl">LX</span>
+<span class="kw">MOV</span> [<span class="num">8505H</span>], <span class="reg">AL</span>    <span class="cm">; store max</span>
+<span class="kw">HLT</span></code></pre>
+  <div class="note">For <strong>Descending</strong>: Change <code>JBE</code> → <code>JAE</code>. For <strong>MIN</strong>: Change <code>JAE</code> → <code>JBE</code> in find-max code.</div>
+</div>
+
+<!-- Sum using ROR/ROL/RRC/RLC -->
+<div class="card">
+  <div class="card-title">Sum of Array using ROR / ROL (Rotate) — 8086</div>
+  <pre><code><span class="cm">; Use ROL/ROR for parity checks or cycling through bits
+; Example: Sum with bit-check using ROR (8-bit version)</span>
+<span class="kw">MOV</span> <span class="reg">AL</span>, [<span class="num">8500H</span>]    <span class="cm">; load byte</span>
+<span class="kw">MOV</span> <span class="reg">CX</span>, <span class="num">0008H</span>     <span class="cm">; 8 bits to check</span>
+<span class="kw">MOV</span> <span class="reg">BL</span>, <span class="num">00H</span>       <span class="cm">; count of 1s</span>
+<span class="lbl">L1</span>: <span class="kw">ROR</span> <span class="reg">AL</span>, <span class="num">1</span>       <span class="cm">; rotate right, LSB → CF</span>
+<span class="kw">JNC</span> <span class="lbl">SKIP</span>           <span class="cm">; CF=0 → bit was 0, skip</span>
+<span class="kw">INC</span> <span class="reg">BL</span>             <span class="cm">; bit was 1, count it</span>
+<span class="lbl">SKIP</span>: <span class="kw">LOOP</span> <span class="lbl">L1</span>      <span class="cm">; check all 8 bits</span>
+<span class="kw">MOV</span> [<span class="num">8501H</span>], <span class="reg">BL</span>   <span class="cm">; BL = number of 1-bits</span>
+<span class="kw">HLT</span></code></pre>
+  <table>
+    <tr><th>Instruction</th><th>What it does</th><th>CF involvement</th></tr>
+    <tr><td>ROR r, 1</td><td>Rotate Right through bits (LSB wraps to MSB)</td><td>LSB → CF → MSB</td></tr>
+    <tr><td>ROL r, 1</td><td>Rotate Left (MSB wraps to LSB)</td><td>MSB → CF → LSB</td></tr>
+    <tr><td>RCR r, 1</td><td>Rotate Right through Carry (LSB → CF, old CF→ MSB)</td><td>CF included</td></tr>
+    <tr><td>RCL r, 1</td><td>Rotate Left through Carry (MSB → CF, old CF→ LSB)</td><td>CF included</td></tr>
+  </table>
+</div>
+
+</div><!-- end s8086-asm -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 2 — 8086 REFERENCE
+════════════════════════════════════════════════════ -->
+<div id="s8086-ref" class="section">
+
+<h2>8086 — Registers Quick Reference</h2>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">General Purpose Registers</div>
+    <table>
+      <tr><th>16-bit</th><th>High 8-bit</th><th>Low 8-bit</th><th>Purpose</th></tr>
+      <tr><td>AX</td><td>AH</td><td>AL</td><td>Accumulator — arithmetic, I/O</td></tr>
+      <tr><td>BX</td><td>BH</td><td>BL</td><td>Base — memory base address</td></tr>
+      <tr><td>CX</td><td>CH</td><td>CL</td><td>Counter — LOOP, shifts</td></tr>
+      <tr><td>DX</td><td>DH</td><td>DL</td><td>Data — MUL/DIV overflow, I/O port</td></tr>
+    </table>
+    <div class="note">MUL 8-bit: AL×r8 → AX | MUL 16-bit: AX×r16 → DX:AX | DIV 8-bit: AX÷r8 → AL(Q), AH(R)</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Pointer &amp; Segment Registers</div>
+    <table>
+      <tr><th>Register</th><th>Name</th><th>Use</th></tr>
+      <tr><td>SI</td><td>Source Index</td><td>Array/string source pointer</td></tr>
+      <tr><td>DI</td><td>Dest Index</td><td>Array/string dest pointer</td></tr>
+      <tr><td>SP</td><td>Stack Pointer</td><td>Stack top</td></tr>
+      <tr><td>BP</td><td>Base Pointer</td><td>Stack base</td></tr>
+      <tr><td>IP</td><td>Instruction Ptr</td><td>Next instruction address</td></tr>
+      <tr><td>CS/DS/SS/ES</td><td>Segments</td><td>Code/Data/Stack/Extra</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2>8086 — Flag Register</h2>
+<div class="card">
+  <table>
+    <tr><th>Flag</th><th>Bit</th><th>Set when…</th></tr>
+    <tr><td><strong>CF</strong> Carry</td><td>0</td><td>Carry out of MSB (add) or borrow (sub)</td></tr>
+    <tr><td><strong>PF</strong> Parity</td><td>2</td><td>Low byte of result has even number of 1s</td></tr>
+    <tr><td><strong>AF</strong> Aux Carry</td><td>4</td><td>Carry from bit3 to bit4 (BCD)</td></tr>
+    <tr><td><strong>ZF</strong> Zero</td><td>6</td><td>Result = 0</td></tr>
+    <tr><td><strong>SF</strong> Sign</td><td>7</td><td>Result is negative (MSB=1)</td></tr>
+    <tr><td><strong>OF</strong> Overflow</td><td>11</td><td>Signed overflow</td></tr>
+    <tr><td><strong>DF</strong> Direction</td><td>10</td><td>String direction: 0=low→high, 1=high→low</td></tr>
+    <tr><td><strong>IF</strong> Interrupt</td><td>9</td><td>Interrupts enabled</td></tr>
+    <tr><td><strong>TF</strong> Trap</td><td>8</td><td>Single step mode</td></tr>
+  </table>
+</div>
+
+<h2>8086 — Addressing Modes</h2>
+<div class="card">
+  <table>
+    <tr><th>Mode</th><th>Example</th><th>EA Calculation</th></tr>
+    <tr><td>Immediate</td><td><code>MOV AX, 1234H</code></td><td>Data is part of instruction</td></tr>
+    <tr><td>Register</td><td><code>MOV AX, BX</code></td><td>Data in register</td></tr>
+    <tr><td>Direct</td><td><code>MOV AX, [2000H]</code></td><td>EA = 2000H</td></tr>
+    <tr><td>Register Indirect</td><td><code>MOV AX, [BX]</code></td><td>EA = BX (or SI or DI)</td></tr>
+    <tr><td>Indexed</td><td><code>MOV AX, [SI]</code></td><td>EA = SI (or DI)</td></tr>
+    <tr><td>Register Relative</td><td><code>MOV AX, 50H[BX]</code></td><td>EA = BX + 50H</td></tr>
+    <tr><td>Based Indexed</td><td><code>MOV AX, [BX][SI]</code></td><td>EA = BX + SI</td></tr>
+    <tr><td>Rel. Based Indexed</td><td><code>MOV AX, 50H[BX][SI]</code></td><td>EA = BX + SI + 50H</td></tr>
+  </table>
+  <div class="tip">Register Indirect uses BX, SI, or DI only. BP uses SS segment by default.</div>
+</div>
+
+<h2>8086 — Important Instructions</h2>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Data Transfer</div>
+    <table>
+      <tr><th>Instruction</th><th>Effect</th></tr>
+      <tr><td>MOV dst, src</td><td>dst = src</td></tr>
+      <tr><td>XCHG r1, r2</td><td>Swap r1 ↔ r2</td></tr>
+      <tr><td>PUSH src</td><td>SP-=2, [SP]=src</td></tr>
+      <tr><td>POP dst</td><td>dst=[SP], SP+=2</td></tr>
+      <tr><td>LEA r, mem</td><td>Load effective address</td></tr>
+      <tr><td>IN AL, port</td><td>Read from I/O port</td></tr>
+      <tr><td>OUT port, AL</td><td>Write to I/O port</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">Arithmetic</div>
+    <table>
+      <tr><th>Instruction</th><th>Effect</th></tr>
+      <tr><td>ADD dst, src</td><td>dst = dst + src</td></tr>
+      <tr><td>ADC dst, src</td><td>dst = dst + src + CF</td></tr>
+      <tr><td>SUB dst, src</td><td>dst = dst - src</td></tr>
+      <tr><td>SBB dst, src</td><td>dst = dst - src - CF</td></tr>
+      <tr><td>INC dst</td><td>dst = dst + 1</td></tr>
+      <tr><td>DEC dst</td><td>dst = dst - 1</td></tr>
+      <tr><td>MUL src</td><td>AX = AL×src (8-bit)</td></tr>
+      <tr><td>DIV src</td><td>AL=quot, AH=rem (8-bit)</td></tr>
+      <tr><td>NEG dst</td><td>Two's complement</td></tr>
+    </table>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Logic &amp; Shift</div>
+    <table>
+      <tr><th>Instruction</th><th>Effect</th></tr>
+      <tr><td>AND dst, src</td><td>Bitwise AND</td></tr>
+      <tr><td>OR dst, src</td><td>Bitwise OR</td></tr>
+      <tr><td>XOR dst, src</td><td>Bitwise XOR (XOR r,r → clears r)</td></tr>
+      <tr><td>NOT dst</td><td>Bitwise NOT (complement)</td></tr>
+      <tr><td>SHL/SAL dst,1</td><td>Shift left (×2), MSB→CF</td></tr>
+      <tr><td>SHR dst, 1</td><td>Logical shift right (÷2)</td></tr>
+      <tr><td>SAR dst, 1</td><td>Arithmetic shift right (sign preserved)</td></tr>
+      <tr><td>ROL dst, 1</td><td>Rotate left (MSB→CF→LSB)</td></tr>
+      <tr><td>ROR dst, 1</td><td>Rotate right (LSB→CF→MSB)</td></tr>
+      <tr><td>RCL dst, 1</td><td>Rotate left through CF</td></tr>
+      <tr><td>RCR dst, 1</td><td>Rotate right through CF</td></tr>
+      <tr><td>CMP dst, src</td><td>Sub without storing, sets flags</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">Branching / Jump Instructions</div>
+    <table>
+      <tr><th>Instruction</th><th>Condition</th></tr>
+      <tr><td>JMP label</td><td>Unconditional jump</td></tr>
+      <tr><td>JZ / JE</td><td>ZF=1 (Zero / Equal)</td></tr>
+      <tr><td>JNZ / JNE</td><td>ZF=0 (Not Zero / Not Equal)</td></tr>
+      <tr><td>JC / JB / JNAE</td><td>CF=1 (Carry / Below)</td></tr>
+      <tr><td>JNC / JAE / JNB</td><td>CF=0 (No Carry / Above Equal)</td></tr>
+      <tr><td>JS</td><td>SF=1 (Sign/Negative)</td></tr>
+      <tr><td>JNS</td><td>SF=0 (No Sign/Positive)</td></tr>
+      <tr><td>JA / JNBE</td><td>CF=0 &amp; ZF=0 (Above, unsigned)</td></tr>
+      <tr><td>JBE / JNA</td><td>CF=1 or ZF=1 (Below/Equal)</td></tr>
+      <tr><td>JG / JNLE</td><td>ZF=0 &amp; SF=OF (Greater, signed)</td></tr>
+      <tr><td>JL / JNGE</td><td>SF≠OF (Less, signed)</td></tr>
+      <tr><td>LOOP label</td><td>CX--; jump if CX≠0</td></tr>
+      <tr><td>CALL / RET</td><td>Subroutine call / return</td></tr>
+    </table>
+  </div>
+</div>
+
+</div><!-- end s8086-ref -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 3 — 8051 BASICS
+════════════════════════════════════════════════════ -->
+<div id="s8051-basics" class="section">
+
+<h2>8051 — Registers &amp; Architecture Quick Ref</h2>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Key Registers</div>
+    <table>
+      <tr><th>Register</th><th>Description</th></tr>
+      <tr><td>A (ACC)</td><td>Accumulator — most arithmetic ops go through here</td></tr>
+      <tr><td>B</td><td>Used with MUL/DIV only; else general purpose</td></tr>
+      <tr><td>R0–R7</td><td>8 general purpose registers (one bank active at a time)</td></tr>
+      <tr><td>DPTR (DPH:DPL)</td><td>16-bit Data Pointer — external/lookup memory access</td></tr>
+      <tr><td>PC</td><td>Program Counter — 16-bit, points to next instruction</td></tr>
+      <tr><td>SP</td><td>Stack Pointer — starts at 07H after reset</td></tr>
+      <tr><td>PSW</td><td>Program Status Word — flags register</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">PSW (Program Status Word) Flags</div>
+    <table>
+      <tr><th>Bit</th><th>Name</th><th>Meaning</th></tr>
+      <tr><td>D7</td><td>CY (C)</td><td>Carry flag</td></tr>
+      <tr><td>D6</td><td>AC</td><td>Auxiliary Carry (BCD)</td></tr>
+      <tr><td>D5</td><td>F0</td><td>General purpose flag</td></tr>
+      <tr><td>D4</td><td>RS1</td><td>Register Bank Select bit 1</td></tr>
+      <tr><td>D3</td><td>RS0</td><td>Register Bank Select bit 0</td></tr>
+      <tr><td>D2</td><td>OV</td><td>Overflow flag</td></tr>
+      <tr><td>D1</td><td>—</td><td>Reserved</td></tr>
+      <tr><td>D0</td><td>P</td><td>Parity flag (odd # of 1s in A)</td></tr>
+    </table>
+    <div class="tip">RS1:RS0 = 00→Bank0, 01→Bank1, 10→Bank2, 11→Bank3</div>
+  </div>
+</div>
+
+<h2>8051 — Addressing Modes</h2>
+<div class="card">
+  <table>
+    <tr><th>Mode</th><th>Example</th><th>Notes</th></tr>
+    <tr><td>Immediate</td><td><code>MOV A, #55H</code></td><td># means literal value</td></tr>
+    <tr><td>Register</td><td><code>MOV A, R4</code></td><td>From selected register bank</td></tr>
+    <tr><td>Direct</td><td><code>MOV A, 04H</code></td><td>04H is RAM address (not # so it's address)</td></tr>
+    <tr><td>Register Indirect</td><td><code>MOV A, @R0</code></td><td>R0/R1 hold RAM address of data</td></tr>
+    <tr><td>Indexed</td><td><code>MOVC A, @A+DPTR</code></td><td>ROM lookup: A = ROM[A+DPTR]</td></tr>
+    <tr><td>Relative</td><td><code>SJMP LABEL</code></td><td>±128 bytes jump, signed offset</td></tr>
+    <tr><td>Absolute</td><td><code>AJMP LABEL</code></td><td>Within 2K page (11-bit addr)</td></tr>
+    <tr><td>Long</td><td><code>LJMP LABEL</code></td><td>Full 16-bit address jump</td></tr>
+  </table>
+</div>
+
+<h2>8051 — Full Instruction Set Reference</h2>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Data Transfer</div>
+    <table>
+      <tr><th>Instruction</th><th>Operation</th></tr>
+      <tr><td>MOV A, #data</td><td>A = immediate data</td></tr>
+      <tr><td>MOV A, Rn</td><td>A = Rn</td></tr>
+      <tr><td>MOV A, direct</td><td>A = RAM[direct]</td></tr>
+      <tr><td>MOV A, @Ri</td><td>A = RAM[Ri] (i=0,1)</td></tr>
+      <tr><td>MOV Rn, A</td><td>Rn = A</td></tr>
+      <tr><td>MOV direct, A</td><td>RAM[direct] = A</td></tr>
+      <tr><td>MOV DPTR, #addr</td><td>DPTR = 16-bit address</td></tr>
+      <tr><td>MOVC A, @A+DPTR</td><td>A = CODE[A+DPTR] (ROM lookup)</td></tr>
+      <tr><td>MOVX A, @DPTR</td><td>A = XRAM[DPTR] (external RAM)</td></tr>
+      <tr><td>MOVX @DPTR, A</td><td>XRAM[DPTR] = A</td></tr>
+      <tr><td>PUSH direct</td><td>SP++; [SP]=direct</td></tr>
+      <tr><td>POP direct</td><td>direct=[SP]; SP--</td></tr>
+      <tr><td>XCH A, Rn</td><td>Swap A ↔ Rn</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">Arithmetic</div>
+    <table>
+      <tr><th>Instruction</th><th>Operation</th></tr>
+      <tr><td>ADD A, Rn</td><td>A = A + Rn</td></tr>
+      <tr><td>ADD A, #data</td><td>A = A + immediate</td></tr>
+      <tr><td>ADDC A, Rn</td><td>A = A + Rn + CY</td></tr>
+      <tr><td>SUBB A, Rn</td><td>A = A - Rn - CY (borrow)</td></tr>
+      <tr><td>INC A</td><td>A = A + 1</td></tr>
+      <tr><td>INC Rn</td><td>Rn = Rn + 1</td></tr>
+      <tr><td>DEC A</td><td>A = A - 1</td></tr>
+      <tr><td>MUL AB</td><td>B:A = A × B (16-bit result)</td></tr>
+      <tr><td>DIV AB</td><td>A = A÷B (quot), B = remainder</td></tr>
+      <tr><td>DA A</td><td>Decimal Adjust after ADD (BCD)</td></tr>
+    </table>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Logic Instructions</div>
+    <table>
+      <tr><th>Instruction</th><th>Operation</th></tr>
+      <tr><td>ANL A, Rn</td><td>A = A AND Rn</td></tr>
+      <tr><td>ORL A, Rn</td><td>A = A OR Rn</td></tr>
+      <tr><td>XRL A, Rn</td><td>A = A XOR Rn</td></tr>
+      <tr><td>CLR A</td><td>A = 00H</td></tr>
+      <tr><td>CPL A</td><td>A = NOT A (complement)</td></tr>
+      <tr><td>RL A</td><td>Rotate A Left (no carry)</td></tr>
+      <tr><td>RR A</td><td>Rotate A Right (no carry)</td></tr>
+      <tr><td>RLC A</td><td>Rotate A Left through Carry</td></tr>
+      <tr><td>RRC A</td><td>Rotate A Right through Carry</td></tr>
+      <tr><td>SWAP A</td><td>Swap nibbles: A[7:4]↔A[3:0]</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">Branch / Jump Instructions</div>
+    <table>
+      <tr><th>Instruction</th><th>Condition</th></tr>
+      <tr><td>SJMP label</td><td>Short jump (±128 bytes)</td></tr>
+      <tr><td>LJMP label</td><td>Long jump (any address)</td></tr>
+      <tr><td>AJMP label</td><td>Absolute jump (same 2K page)</td></tr>
+      <tr><td>JZ label</td><td>Jump if A = 0</td></tr>
+      <tr><td>JNZ label</td><td>Jump if A ≠ 0</td></tr>
+      <tr><td>JC label</td><td>Jump if CY = 1</td></tr>
+      <tr><td>JNC label</td><td>Jump if CY = 0</td></tr>
+      <tr><td>JB bit, label</td><td>Jump if bit = 1</td></tr>
+      <tr><td>JNB bit, label</td><td>Jump if bit = 0</td></tr>
+      <tr><td>JBC bit, label</td><td>Jump if bit=1 then clear it</td></tr>
+      <tr><td>DJNZ Rn, label</td><td>Rn-- ; jump if Rn≠0</td></tr>
+      <tr><td>CJNE A,#d,lbl</td><td>Jump if A ≠ #d (also sets CY)</td></tr>
+      <tr><td>ACALL / LCALL</td><td>Call subroutine</td></tr>
+      <tr><td>RET / RETI</td><td>Return / Return from interrupt</td></tr>
+      <tr><td>NOP</td><td>No operation (1 machine cycle)</td></tr>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title">Bit-Oriented Instructions</div>
+  <table>
+    <tr><th>Instruction</th><th>Operation</th></tr>
+    <tr><td>SETB C</td><td>CY = 1</td></tr>
+    <tr><td>SETB bit</td><td>bit = 1</td></tr>
+    <tr><td>CLR C</td><td>CY = 0</td></tr>
+    <tr><td>CLR bit</td><td>bit = 0</td></tr>
+    <tr><td>CPL C</td><td>CY = NOT CY</td></tr>
+    <tr><td>CPL bit</td><td>bit = NOT bit</td></tr>
+    <tr><td>ANL C, bit</td><td>CY = CY AND bit</td></tr>
+    <tr><td>ORL C, bit</td><td>CY = CY OR bit</td></tr>
+    <tr><td>MOV C, bit</td><td>CY = bit</td></tr>
+    <tr><td>MOV bit, C</td><td>bit = CY</td></tr>
+  </table>
+  <div class="note">Bit-addressable SFRs: P0(80H), P1(90H), P2(A0H), P3(B0H), SCON, TCON, PSW, IE, IP</div>
+</div>
+
+<h2>8051 — Sample Arithmetic Programs</h2>
+<div class="card">
+  <div class="card-title">8-bit Addition &amp; Subtraction with/without Carry</div>
+  <pre><code><span class="cm">; 8-bit Addition without carry</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">25H</span>        <span class="cm">; A = 25H</span>
+<span class="kw">ADD</span> <span class="reg">A</span>, #<span class="num">38H</span>        <span class="cm">; A = A + 38H = 5DH</span>
+<span class="kw">MOV</span> <span class="num">30H</span>, <span class="reg">A</span>         <span class="cm">; store at RAM 30H</span>
+
+<span class="cm">; 8-bit Addition WITH carry (multi-byte)</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">0F5H</span>       <span class="cm">; A = F5H</span>
+<span class="kw">ADD</span> <span class="reg">A</span>, #<span class="num">0BH</span>        <span class="cm">; A = F5+0B = 00, CY=1</span>
+<span class="kw">MOV</span> <span class="num">30H</span>, <span class="reg">A</span>         <span class="cm">; store sum byte</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">00H</span>
+<span class="kw">ADDC</span> <span class="reg">A</span>, #<span class="num">00H</span>       <span class="cm">; A = 0 + CY (carry from previous)</span>
+<span class="kw">MOV</span> <span class="num">31H</span>, <span class="reg">A</span>         <span class="cm">; store carry byte (01H if carry)</span>
+
+<span class="cm">; 8-bit Subtraction without borrow</span>
+<span class="kw">CLR</span> <span class="reg">C</span>              <span class="cm">; clear carry before SUBB</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">50H</span>
+<span class="kw">SUBB</span> <span class="reg">A</span>, #<span class="num">20H</span>       <span class="cm">; A = A - 20H - CY (CY was 0)</span>
+<span class="kw">MOV</span> <span class="num">30H</span>, <span class="reg">A</span>
+
+<span class="cm">; 8-bit Subtraction WITH borrow (check CY after)</span>
+<span class="kw">CLR</span> <span class="reg">C</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">10H</span>
+<span class="kw">SUBB</span> <span class="reg">A</span>, #<span class="num">30H</span>       <span class="cm">; result negative → CY=1 (borrow)</span>
+<span class="kw">MOV</span> <span class="num">30H</span>, <span class="reg">A</span>         <span class="cm">; two's complement result</span>
+<span class="kw">JNC</span> <span class="lbl">DONE</span>           <span class="cm">; if no borrow</span>
+<span class="kw">MOV</span> <span class="num">31H</span>, #<span class="num">01H</span>      <span class="cm">; 01 = borrow occurred</span>
+<span class="lbl">DONE</span>: <span class="kw">END</span></code></pre>
+  <div class="warn"><strong>Important:</strong> 8051 only has SUBB (subtract with borrow). Always CLR C first if you don't want to include carry in subtraction.</div>
+</div>
+
+<div class="card">
+  <div class="card-title">8-bit Multiply &amp; Divide (8051)</div>
+  <pre><code><span class="cm">; MUL AB: A × B → B:A (B=high byte, A=low byte)</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">0FH</span>        <span class="cm">; A = 15 (multiplicand)</span>
+<span class="kw">MOV</span> <span class="reg">B</span>, #<span class="num">0FH</span>        <span class="cm">; B = 15 (multiplier)</span>
+<span class="kw">MUL</span> <span class="reg">AB</span>             <span class="cm">; 15×15=225 → A=E1H, B=00H</span>
+<span class="kw">MOV</span> <span class="num">30H</span>, <span class="reg">A</span>         <span class="cm">; low byte of result</span>
+<span class="kw">MOV</span> <span class="num">31H</span>, <span class="reg">B</span>         <span class="cm">; high byte of result</span>
+
+<span class="cm">; DIV AB: A ÷ B → A=quotient, B=remainder</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">0FFH</span>       <span class="cm">; A = 255 (dividend)</span>
+<span class="kw">MOV</span> <span class="reg">B</span>, #<span class="num">10H</span>        <span class="cm">; B = 16 (divisor)</span>
+<span class="kw">DIV</span> <span class="reg">AB</span>             <span class="cm">; A=0FH(quotient), B=0FH(remainder)</span>
+<span class="kw">MOV</span> <span class="num">30H</span>, <span class="reg">A</span>         <span class="cm">; quotient</span>
+<span class="kw">MOV</span> <span class="num">31H</span>, <span class="reg">B</span>         <span class="cm">; remainder</span></code></pre>
+</div>
+
+<div class="card">
+  <div class="card-title">Looping — DJNZ, Add N numbers, Nested Loop</div>
+  <pre><code><span class="cm">; Add first 10 natural numbers using DJNZ</span>
+<span class="kw">ORG</span> <span class="num">0000H</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">00H</span>        <span class="cm">; A = 0 (sum)</span>
+<span class="kw">MOV</span> <span class="reg">R0</span>, #<span class="num">10</span>        <span class="cm">; counter = 10</span>
+<span class="kw">MOV</span> <span class="reg">R1</span>, #<span class="num">00H</span>       <span class="cm">; R1 = number being added</span>
+<span class="lbl">L1</span>: <span class="kw">INC</span> <span class="reg">R1</span>          <span class="cm">; R1 = 1,2,3...10</span>
+<span class="kw">ADD</span> <span class="reg">A</span>, <span class="reg">R1</span>          <span class="cm">; sum = sum + R1</span>
+<span class="kw">DJNZ</span> <span class="reg">R0</span>, <span class="lbl">L1</span>        <span class="cm">; R0-- ; loop until R0=0</span>
+<span class="kw">MOV</span> <span class="num">70H</span>, <span class="reg">A</span>         <span class="cm">; result (55D = 37H)</span>
+<span class="kw">END</span>
+
+<span class="cm">; Add 5 to accumulator 20 times</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">00H</span>
+<span class="kw">MOV</span> <span class="reg">R0</span>, #<span class="num">20</span>        <span class="cm">; loop 20 times</span>
+<span class="lbl">L1</span>: <span class="kw">ADD</span> <span class="reg">A</span>, #<span class="num">05</span>      <span class="cm">; add 5 each time</span>
+<span class="kw">DJNZ</span> <span class="reg">R0</span>, <span class="lbl">L1</span>        <span class="cm">; 20 × 5 = 100 = 64H</span>
+<span class="kw">MOV</span> <span class="reg">R5</span>, <span class="reg">A</span>          <span class="cm">; store result</span>
+
+<span class="cm">; Nested loop (CPL A 600 times)</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">44H</span>
+<span class="kw">MOV</span> <span class="reg">R0</span>, #<span class="num">60</span>        <span class="cm">; outer: 60 × inner(10) = 600</span>
+<span class="lbl">L2</span>: <span class="kw">MOV</span> <span class="reg">R1</span>, #<span class="num">10</span>     <span class="cm">; inner: 10</span>
+<span class="lbl">L1</span>: <span class="kw">CPL</span> <span class="reg">A</span>           <span class="cm">; complement A</span>
+<span class="kw">DJNZ</span> <span class="reg">R1</span>, <span class="lbl">L1</span>        <span class="cm">; inner loop</span>
+<span class="kw">DJNZ</span> <span class="reg">R0</span>, <span class="lbl">L2</span>        <span class="cm">; outer loop</span></code></pre>
+</div>
+
+<div class="card">
+  <div class="card-title">8051 — RRC &amp; RLC for Array Sum / Shift Operations</div>
+  <pre><code><span class="cm">; Count 1-bits in A using RRC (Rotate Right through Carry)</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">0B5H</span>       <span class="cm">; A = 1011 0101 (5 ones)</span>
+<span class="kw">MOV</span> <span class="reg">R0</span>, #<span class="num">08H</span>       <span class="cm">; 8 bits to check</span>
+<span class="kw">MOV</span> <span class="reg">R1</span>, #<span class="num">00H</span>       <span class="cm">; R1 = count of 1s</span>
+<span class="lbl">L1</span>: <span class="kw">RRC</span> <span class="reg">A</span>           <span class="cm">; LSB of A → CY; A shifts right</span>
+<span class="kw">JNC</span> <span class="lbl">SKIP</span>           <span class="cm">; if CY=0, bit was 0</span>
+<span class="kw">INC</span> <span class="reg">R1</span>             <span class="cm">; bit was 1, count it</span>
+<span class="lbl">SKIP</span>: <span class="kw">DJNZ</span> <span class="reg">R0</span>, <span class="lbl">L1</span>  <span class="cm">; repeat for all 8 bits</span>
+<span class="kw">MOV</span> <span class="num">30H</span>, <span class="reg">R1</span>
+
+<span class="cm">; Shift A left by 1 (multiply by 2) using RLC</span>
+<span class="kw">CLR</span> <span class="reg">C</span>              <span class="cm">; clear carry first</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">25H</span>        <span class="cm">; A = 0010 0101</span>
+<span class="kw">RLC</span> <span class="reg">A</span>              <span class="cm">; MSB→CY; A shifts left (×2=4AH)</span></code></pre>
+  <table>
+    <tr><th>Instruction</th><th>Action on A</th><th>CF before</th><th>CF after</th></tr>
+    <tr><td>RL A</td><td>Bit7→Bit0, shift left</td><td>Unchanged</td><td>Unchanged</td></tr>
+    <tr><td>RR A</td><td>Bit0→Bit7, shift right</td><td>Unchanged</td><td>Unchanged</td></tr>
+    <tr><td>RLC A</td><td>CF→Bit0→…→Bit7→CF</td><td>Goes into Bit0</td><td>Gets old Bit7</td></tr>
+    <tr><td>RRC A</td><td>CF→Bit7→…→Bit0→CF</td><td>Goes into Bit7</td><td>Gets old Bit0</td></tr>
+  </table>
+</div>
+
+</div><!-- end s8051-basics -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 4 — 8051 I/O PORTS
+════════════════════════════════════════════════════ -->
+<div id="s8051-io" class="section">
+
+<h2>8051 — I/O Ports</h2>
+<div class="card">
+  <div class="card-title">Port Basics</div>
+  <p>8051 has 4 x 8-bit bidirectional ports: <strong>P0, P1, P2, P3</strong> (32 pins total)</p>
+  <ul>
+    <li>All ports default to <strong>input</strong> after reset (all bits = 1)</li>
+    <li>Write 0 → becomes output; Write 1 → becomes input</li>
+    <li>To use as input: <strong>first write FFH to port</strong>, then read</li>
+    <li>P3 has alternate functions: TxD, RxD, INT0, INT1, T0, T1, RD, WR</li>
+  </ul>
+</div>
+
+<div class="card">
+  <div class="card-title">Toggle Port / Square Wave</div>
+  <pre><code><span class="cm">; Toggle P1.0 indefinitely (square wave)</span>
+<span class="lbl">BACK</span>: <span class="kw">CPL</span> <span class="reg">P1.0</span>        <span class="cm">; complement bit 0 of Port1</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>          <span class="cm">; call delay routine</span>
+<span class="kw">SJMP</span> <span class="lbl">BACK</span>            <span class="cm">; repeat forever</span>
+
+<span class="cm">; Toggle all bits of P0 with alternating 55H/AAH</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">55H</span>
+<span class="lbl">BACK</span>: <span class="kw">MOV</span> <span class="reg">P0</span>, <span class="reg">A</span>      <span class="cm">; send to port</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">CPL</span> <span class="reg">A</span>               <span class="cm">; 55H↔AAH</span>
+<span class="kw">SJMP</span> <span class="lbl">BACK</span>
+
+<span class="cm">; 50% duty cycle square wave on P1.0</span>
+<span class="lbl">HERE</span>: <span class="kw">SETB</span> <span class="reg">P1.0</span>       <span class="cm">; P1.0 = HIGH</span>
+<span class="kw">LCALL</span> <span class="lbl">DELAY</span>
+<span class="kw">CLR</span> <span class="reg">P1.0</span>            <span class="cm">; P1.0 = LOW</span>
+<span class="kw">LCALL</span> <span class="lbl">DELAY</span>
+<span class="kw">SJMP</span> <span class="lbl">HERE</span></code></pre>
+</div>
+
+<div class="card">
+  <div class="card-title">Port as Input — Read and Send</div>
+  <pre><code><span class="cm">; Read P0 and send to P1</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">0FFH</span>        <span class="cm">; prepare to configure P0 as input</span>
+<span class="kw">MOV</span> <span class="reg">P0</span>, <span class="reg">A</span>          <span class="cm">; make P0 input port (write 1s)</span>
+<span class="lbl">BACK</span>: <span class="kw">MOV</span> <span class="reg">A</span>, <span class="reg">P0</span>    <span class="cm">; read data from P0</span>
+<span class="kw">MOV</span> <span class="reg">P1</span>, <span class="reg">A</span>          <span class="cm">; send to P1</span>
+<span class="kw">SJMP</span> <span class="lbl">BACK</span>          <span class="cm">; loop forever</span>
+
+<span class="cm">; Bit-level I/O — read P1.3, write to P2.5</span>
+<span class="lbl">LOOP</span>: <span class="kw">MOV</span> <span class="reg">C</span>, <span class="reg">P1.3</span>   <span class="cm">; read bit P1.3 into CY</span>
+<span class="kw">MOV</span> <span class="reg">P2.5</span>, <span class="reg">C</span>        <span class="cm">; write CY to P2.5</span>
+<span class="kw">SJMP</span> <span class="lbl">LOOP</span></code></pre>
+</div>
+
+<div class="card">
+  <div class="card-title">Logical &amp; Bit-Oriented Instructions — I/O Example</div>
+  <pre><code><span class="cm">; Furnace Controller: Temp sensor on P2, solenoid on P1.7</span>
+<span class="cm">; HOT LED on P1.1 (T>21), COLD LED on P1.2 (T&lt;19)</span>
+<span class="kw">ORG</span> <span class="num">000H</span>
+<span class="kw">MOV</span> <span class="reg">P2</span>, #<span class="num">0FFH</span>       <span class="cm">; P2 = input port</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, <span class="reg">P2</span>           <span class="cm">; read temp sensor</span>
+<span class="kw">CJNE</span> <span class="reg">A</span>, #<span class="num">21H</span>, <span class="lbl">HOT</span>  <span class="cm">; if A≠21, check hot/cold</span>
+<span class="kw">SJMP</span> <span class="lbl">EXIT</span>           <span class="cm">; A=21, exactly in range</span>
+<span class="lbl">HOT</span>: <span class="kw">JC</span> <span class="lbl">COLD</span>         <span class="cm">; CY=1 → A&lt;21 → cold zone</span>
+<span class="kw">SETB</span> <span class="reg">P1.2</span>           <span class="cm">; HOT LED on (T>21)</span>
+<span class="kw">CLR</span> <span class="reg">P1.7</span>            <span class="cm">; turn furnace OFF</span>
+<span class="kw">SJMP</span> <span class="lbl">EXIT</span>
+<span class="lbl">COLD</span>: <span class="kw">SETB</span> <span class="reg">P1.7</span>      <span class="cm">; furnace ON (T&lt;19)</span>
+<span class="kw">SETB</span> <span class="reg">P1.1</span>           <span class="cm">; COLD LED on</span>
+<span class="lbl">EXIT</span>: <span class="kw">NOP</span>
+<span class="kw">END</span></code></pre>
+  <div class="tip">After CJNE: if A &lt; operand → CY=1; if A ≥ operand → CY=0</div>
+</div>
+
+<div class="card">
+  <div class="card-title">Simple Software Delay Subroutine</div>
+  <pre><code><span class="lbl">DELAY</span>: <span class="kw">MOV</span> <span class="reg">R3</span>, #<span class="num">50</span>  <span class="cm">; outer count</span>
+<span class="lbl">H2</span>: <span class="kw">MOV</span> <span class="reg">R4</span>, #<span class="num">255</span>    <span class="cm">; inner count (255 × outer)</span>
+<span class="lbl">H1</span>: <span class="kw">DJNZ</span> <span class="reg">R4</span>, <span class="lbl">H1</span>    <span class="cm">; inner loop (~2 cycles each)</span>
+<span class="kw">DJNZ</span> <span class="reg">R3</span>, <span class="lbl">H2</span>         <span class="cm">; outer loop</span>
+<span class="kw">RET</span>
+<span class="cm">; Approx. delay = 50 × 255 × 2 × 1.085µs ≈ 27.7 ms</span></code></pre>
+</div>
+
+</div><!-- end s8051-io -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 5 — TIMERS
+════════════════════════════════════════════════════ -->
+<div id="s8051-timers" class="section">
+
+<h2>8051 — Timer/Counter Architecture</h2>
+<div class="card">
+  <div class="card-title">TMOD Register (Timer Mode)</div>
+  <table>
+    <tr><th colspan="8" style="text-align:center;background:#1c2038">TMOD = | GATE | C/T | M1 | M0 | GATE | C/T | M1 | M0 |</th></tr>
+    <tr><th colspan="4" style="text-align:center">Timer 1 (upper nibble)</th><th colspan="4" style="text-align:center">Timer 0 (lower nibble)</th></tr>
+  </table>
+  <table style="margin-top:0.5rem">
+    <tr><th>M1</th><th>M0</th><th>Mode</th><th>Description</th></tr>
+    <tr><td>0</td><td>0</td><td>Mode 0</td><td>13-bit timer (TH=8bits + TL=5bits)</td></tr>
+    <tr><td>0</td><td>1</td><td>Mode 1</td><td>16-bit timer (most common)</td></tr>
+    <tr><td>1</td><td>0</td><td>Mode 2</td><td>8-bit auto-reload (TH auto reloads TL)</td></tr>
+    <tr><td>1</td><td>1</td><td>Mode 3</td><td>TH0/TL0 split into two 8-bit timers</td></tr>
+  </table>
+  <table style="margin-top:0.5rem">
+    <tr><th>Bit</th><th>Name</th><th>Function</th></tr>
+    <tr><td>GATE</td><td>Gate</td><td>0=SW control (SETB TR0), 1=HW control via INTx pin</td></tr>
+    <tr><td>C/T</td><td>Counter/Timer</td><td>0=Timer (internal clock), 1=Counter (external pin T0/T1)</td></tr>
+  </table>
+  <div class="note">Timer 0 = TMOD bits 3:0 | Timer 1 = TMOD bits 7:4</div>
+</div>
+
+<h2>⏱ Timer Delay Calculation (MASTER FORMULA)</h2>
+<div class="card">
+  <div class="formula">
+    Machine Cycle Time = 12 / F_crystal<br>
+    &nbsp;&nbsp;For 11.0592 MHz: MC = 12/11,059,200 = <strong>1.085 µs</strong><br><br>
+    Count needed (n) = Desired Delay / MC Time<br>
+    TH:TL value = 65536 - n &nbsp;&nbsp;(for Mode 1, 16-bit)<br>
+    TH = (65536 - n) / 256 &nbsp;&nbsp;&nbsp;&nbsp;[high byte]<br>
+    TL = (65536 - n) % 256 &nbsp;&nbsp;&nbsp;&nbsp;[low byte]<br><br>
+    For Mode 2 (8-bit auto-reload):<br>
+    TH value = 256 - n &nbsp;(where n = delay / MC_time)
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">WORKED EXAMPLE 1 — 50 ms delay, Timer 0 Mode 1</div>
+  <pre><code><span class="cm">; XTAL = 11.0592 MHz, desired delay = 50ms
+; Step 1: MC time = 1.085 µs
+; Step 2: n = 50,000 µs / 1.085 µs = 46,083
+; Step 3: 65535 - 46083 = 19452 (decimal) = 4BBCH (hex)
+; Step 4: TH0 = 4BH, TL0 = BCH</span>
+
+<span class="kw">MOV</span> <span class="reg">TMOD</span>, #<span class="num">01H</span>     <span class="cm">; Timer 0, Mode 1 (16-bit)</span>
+<span class="kw">MOV</span> <span class="reg">TH0</span>, #<span class="num">4BH</span>      <span class="cm">; high byte</span>
+<span class="kw">MOV</span> <span class="reg">TL0</span>, #<span class="num">0BCH</span>     <span class="cm">; low byte</span>
+<span class="kw">SETB</span> <span class="reg">TR0</span>           <span class="cm">; START timer</span>
+<span class="lbl">AGAIN</span>: <span class="kw">JNB</span> <span class="reg">TF0</span>, <span class="lbl">AGAIN</span>  <span class="cm">; wait until TF0=1 (overflow)</span>
+<span class="kw">CLR</span> <span class="reg">TR0</span>            <span class="cm">; STOP timer</span>
+<span class="kw">CLR</span> <span class="reg">TF0</span>            <span class="cm">; clear flag for next use</span></code></pre>
+  <div class="tip">Mode 1 is NOT auto-reload. You must reload TH and TL each time you want another delay.</div>
+</div>
+
+<div class="card">
+  <div class="card-title">WORKED EXAMPLE 2 — 50 Hz Square Wave, Timer 1 Mode 1</div>
+  <pre><code><span class="cm">; XTAL = 11.0592 MHz, freq = 50 Hz
+; Period = 1/50Hz = 20 ms → half period = 10 ms
+; n = 10,000 µs / 1.085 µs = 9216
+; 65535 - 9216 = 56320 = DC00H → TH1=DCH, TL1=00H</span>
+
+<span class="kw">CLR</span> <span class="reg">P2.3</span>
+<span class="kw">MOV</span> <span class="reg">TMOD</span>, #<span class="num">10H</span>     <span class="cm">; Timer 1, Mode 1</span>
+<span class="lbl">AGAIN</span>: <span class="kw">MOV</span> <span class="reg">TL1</span>, #<span class="num">00H</span>  <span class="cm">; reload each iteration</span>
+<span class="kw">MOV</span> <span class="reg">TH1</span>, #<span class="num">0DCH</span>
+<span class="kw">SETB</span> <span class="reg">TR1</span>
+<span class="lbl">BACK</span>: <span class="kw">JNB</span> <span class="reg">TF1</span>, <span class="lbl">BACK</span>   <span class="cm">; wait for overflow</span>
+<span class="kw">CLR</span> <span class="reg">TR1</span>
+<span class="kw">CPL</span> <span class="reg">P2.3</span>            <span class="cm">; toggle pin → square wave</span>
+<span class="kw">CLR</span> <span class="reg">TF1</span>
+<span class="kw">SJMP</span> <span class="lbl">AGAIN</span>          <span class="cm">; reload and repeat</span></code></pre>
+</div>
+
+<div class="card">
+  <div class="card-title">WORKED EXAMPLE 3 — Mode 2 (Auto-Reload), find frequency</div>
+  <pre><code><span class="cm">; Given: MOV TH1, #25H  XTAL=11.0592MHz
+; TH1 = 25H = 37 decimal
+; Count to overflow = 256 - 37 = 219
+; Time for half period = 219 × 1.085 µs = 237.6 µs
+; Full period = 237.6 × 2 = 475.2 µs
+; Frequency = 1/475.2µs ≈ 2.1 kHz</span>
+
+<span class="kw">MOV</span> <span class="reg">TMOD</span>, #<span class="num">20H</span>     <span class="cm">; Timer 1, Mode 2 (auto-reload)</span>
+<span class="kw">MOV</span> <span class="reg">TH1</span>, #<span class="num">25H</span>      <span class="cm">; reload value loaded here</span>
+<span class="kw">SETB</span> <span class="reg">TR1</span>           <span class="cm">; start</span>
+<span class="lbl">BACK</span>: <span class="kw">JNB</span> <span class="reg">TF1</span>, <span class="lbl">BACK</span> <span class="cm">; wait overflow</span>
+<span class="kw">CPL</span> <span class="reg">P2.2</span>            <span class="cm">; toggle</span>
+<span class="kw">CLR</span> <span class="reg">TF1</span>            <span class="cm">; clear flag (NO need to reload in Mode 2!)</span>
+<span class="kw">SJMP</span> <span class="lbl">BACK</span></code></pre>
+  <div class="tip"><strong>Mode 2 advantage:</strong> TH auto-copies to TL on overflow. No manual reload needed!</div>
+</div>
+
+<div class="card">
+  <div class="card-title">Common TMOD Values — Cheat Sheet</div>
+  <table>
+    <tr><th>TMOD Value</th><th>Timer</th><th>Mode</th><th>Type</th></tr>
+    <tr><td><code>01H</code></td><td>Timer 0</td><td>Mode 1</td><td>16-bit timer</td></tr>
+    <tr><td><code>02H</code></td><td>Timer 0</td><td>Mode 2</td><td>8-bit auto-reload</td></tr>
+    <tr><td><code>10H</code></td><td>Timer 1</td><td>Mode 1</td><td>16-bit timer</td></tr>
+    <tr><td><code>20H</code></td><td>Timer 1</td><td>Mode 2</td><td>8-bit auto-reload</td></tr>
+    <tr><td><code>11H</code></td><td>Both</td><td>Mode 1</td><td>Both 16-bit</td></tr>
+    <tr><td><code>22H</code></td><td>Both</td><td>Mode 2</td><td>Both auto-reload</td></tr>
+    <tr><td><code>60H</code></td><td>Timer 1</td><td>Mode 2</td><td>Counter mode (C/T=1)</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title">Counter Mode — Count External Pulses on T1 (P3.5)</div>
+  <pre><code><span class="cm">; Count pulses on T1 pin, display on P1 LEDs</span>
+<span class="kw">ORG</span> <span class="num">000H</span>
+<span class="kw">MOV</span> <span class="reg">TMOD</span>, #<span class="num">60H</span>     <span class="cm">; Timer 1, Mode 2, C/T=1 (counter)</span>
+<span class="kw">MOV</span> <span class="reg">TH1</span>, #<span class="num">0</span>        <span class="cm">; count from 0</span>
+<span class="kw">SETB</span> <span class="reg">P3.5</span>          <span class="cm">; make T1 pin input</span>
+<span class="lbl">REPEAT</span>: <span class="kw">SETB</span> <span class="reg">TR1</span>    <span class="cm">; start counter</span>
+<span class="lbl">BACK</span>: <span class="kw">MOV</span> <span class="reg">A</span>, <span class="reg">TL1</span>    <span class="cm">; read count</span>
+<span class="kw">MOV</span> <span class="reg">P1</span>, <span class="reg">A</span>          <span class="cm">; display on LEDs</span>
+<span class="kw">JNB</span> <span class="reg">TF1</span>, <span class="lbl">BACK</span>      <span class="cm">; loop until overflow</span>
+<span class="kw">CLR</span> <span class="reg">TR1</span>            <span class="cm">; stop</span>
+<span class="kw">CLR</span> <span class="reg">TF1</span>
+<span class="kw">SJMP</span> <span class="lbl">REPEAT</span></code></pre>
+</div>
+
+</div><!-- end s8051-timers -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 6 — SERIAL COMMUNICATION
+════════════════════════════════════════════════════ -->
+<div id="s8051-serial" class="section">
+
+<h2>8051 — Serial Communication</h2>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">SCON Register (Serial Control)</div>
+    <table>
+      <tr><th>Bit</th><th>Name</th><th>Function</th></tr>
+      <tr><td>D7-D6</td><td>SM0,SM1</td><td>Serial Mode select (00=Mode0, 01=Mode1, etc.)</td></tr>
+      <tr><td>D5</td><td>SM2</td><td>Multiprocessor comm (usually 0)</td></tr>
+      <tr><td>D4</td><td>REN</td><td>Receive Enable: 1=receive allowed</td></tr>
+      <tr><td>D3</td><td>TB8</td><td>9th transmit bit (Mode 2/3)</td></tr>
+      <tr><td>D2</td><td>RB8</td><td>9th received bit (Mode 2/3)</td></tr>
+      <tr><td>D1</td><td>TI</td><td>Transmit Interrupt flag (set when TX done)</td></tr>
+      <tr><td>D0</td><td>RI</td><td>Receive Interrupt flag (set when byte received)</td></tr>
+    </table>
+    <div class="note"><strong>SCON = 50H</strong> = 0101 0000 → Mode 1 (10-bit async) + REN=1 (receive enabled)</div>
+    <div class="note"><strong>SCON = 40H</strong> = 0100 0000 → Mode 1, transmit only (REN=0)</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Serial Modes</div>
+    <table>
+      <tr><th>Mode</th><th>Bits</th><th>Baud Rate</th></tr>
+      <tr><td>Mode 0</td><td>8 (shift register)</td><td>Fosc/12 (fixed)</td></tr>
+      <tr><td>Mode 1</td><td>10 (start+8data+stop)</td><td>Variable (Timer 1)</td></tr>
+      <tr><td>Mode 2</td><td>11 (start+8+9th+stop)</td><td>Fosc/32 or Fosc/64</td></tr>
+      <tr><td>Mode 3</td><td>11 bits</td><td>Variable (Timer 1)</td></tr>
+    </table>
+    <div class="tip">Most commonly used: <strong>Mode 1</strong> with Timer 1 Mode 2 for baud rate generation</div>
+  </div>
+</div>
+
+<h2>Baud Rate Calculation</h2>
+<div class="card">
+  <div class="formula">
+    Baud Rate = Fosc / (32 × 12 × (256 - TH1))<br><br>
+    → TH1 = 256 - (Fosc / (384 × Baud Rate))<br><br>
+    Common values (XTAL = 11.0592 MHz):<br>
+    &nbsp;&nbsp;9600 baud → TH1 = 256 - (11059200 / (384 × 9600)) = 256 - 3 = 253 = <strong>FDH</strong><br>
+    &nbsp;&nbsp;4800 baud → TH1 = 256 - 6 = 250 = <strong>FAH</strong><br>
+    &nbsp;&nbsp;2400 baud → TH1 = 256 - 12 = 244 = <strong>F4H</strong><br>
+    &nbsp;&nbsp;1200 baud → TH1 = 256 - 24 = 232 = <strong>E8H</strong><br><br>
+    Shortcut: TH1 = -3 (FDH) for 9600 baud with 11.0592 MHz<br>
+    TH1 = -6 for 4800 baud
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Transmit a Character — Basic Setup</div>
+  <pre><code><span class="cm">; Continuously transmit 'A' at 4800 baud, XTAL=11.0592MHz</span>
+<span class="kw">ORG</span> <span class="num">000H</span>
+<span class="kw">MOV</span> <span class="reg">TMOD</span>, #<span class="num">20H</span>     <span class="cm">; Timer 1, Mode 2 (auto-reload)</span>
+<span class="kw">MOV</span> <span class="reg">SCON</span>, #<span class="num">40H</span>     <span class="cm">; Serial Mode 1, REN=0 (TX only)</span>
+<span class="kw">MOV</span> <span class="reg">TH1</span>, #<span class="num">-6</span>       <span class="cm">; 4800 baud (FDH for 9600)</span>
+<span class="kw">SETB</span> <span class="reg">TR1</span>           <span class="cm">; start Timer 1 for baud rate</span>
+<span class="lbl">LOOP</span>: <span class="kw">MOV</span> <span class="reg">SBUF</span>, #<span class="str">"A"</span>  <span class="cm">; load 'A' into serial buffer → TX starts</span>
+<span class="lbl">AGAIN</span>: <span class="kw">JNB</span> <span class="reg">TI</span>, <span class="lbl">AGAIN</span>  <span class="cm">; wait until TX complete (TI=1)</span>
+<span class="kw">CLR</span> <span class="reg">TI</span>             <span class="cm">; clear TI flag for next byte</span>
+<span class="kw">SJMP</span> <span class="lbl">LOOP</span>          <span class="cm">; repeat</span>
+<span class="kw">END</span></code></pre>
+</div>
+
+<div class="card">
+  <div class="card-title">Transmit a String "YES" using Subroutine</div>
+  <pre><code><span class="kw">ORG</span> <span class="num">000H</span>
+<span class="kw">MOV</span> <span class="reg">TMOD</span>, #<span class="num">20H</span>     <span class="cm">; Timer 1 Mode 2</span>
+<span class="kw">MOV</span> <span class="reg">SCON</span>, #<span class="num">40H</span>     <span class="cm">; Mode 1 TX</span>
+<span class="kw">MOV</span> <span class="reg">TH1</span>, #<span class="num">-6</span>       <span class="cm">; 4800 baud</span>
+<span class="kw">SETB</span> <span class="reg">TR1</span>
+<span class="lbl">AGAIN</span>: <span class="kw">MOV</span> <span class="reg">A</span>, #<span class="str">"Y"</span>   <span class="cm">; send 'Y'</span>
+<span class="kw">ACALL</span> <span class="lbl">TRANS</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="str">"E"</span>        <span class="cm">; send 'E'</span>
+<span class="kw">ACALL</span> <span class="lbl">TRANS</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="str">"S"</span>        <span class="cm">; send 'S'</span>
+<span class="kw">ACALL</span> <span class="lbl">TRANS</span>
+<span class="kw">SJMP</span> <span class="lbl">AGAIN</span>         <span class="cm">; repeat forever</span>
+
+<span class="lbl">TRANS</span>: <span class="kw">MOV</span> <span class="reg">SBUF</span>, <span class="reg">A</span>  <span class="cm">; load byte into TX buffer</span>
+<span class="lbl">LOOP</span>: <span class="kw">JNB</span> <span class="reg">TI</span>, <span class="lbl">LOOP</span>  <span class="cm">; wait TX done</span>
+<span class="kw">CLR</span> <span class="reg">TI</span>
+<span class="kw">RET</span>
+<span class="kw">END</span></code></pre>
+</div>
+
+<div class="card">
+  <div class="card-title">Receive Data &amp; Display on Port (with Interrupt)</div>
+  <pre><code><span class="kw">ORG</span> <span class="num">0000H</span>
+<span class="kw">LJMP</span> <span class="lbl">MAIN</span>          <span class="cm">; jump over ISR vector</span>
+<span class="kw">ORG</span> <span class="num">000BH</span>           <span class="cm">; Timer 0 interrupt vector</span>
+<span class="kw">CPL</span> <span class="reg">P0.1</span>            <span class="cm">; toggle P0.1</span>
+<span class="kw">RETI</span>               <span class="cm">; return from interrupt</span>
+<span class="kw">ORG</span> <span class="num">0023H</span>           <span class="cm">; Serial interrupt vector</span>
+<span class="kw">LJMP</span> <span class="lbl">SERIAL</span>
+<span class="kw">ORG</span> <span class="num">0300H</span>
+<span class="lbl">MAIN</span>: <span class="kw">MOV</span> <span class="reg">P1</span>, #<span class="num">0FFH</span>  <span class="cm">; P1 = input</span>
+<span class="kw">MOV</span> <span class="reg">TMOD</span>, #<span class="num">22H</span>     <span class="cm">; Both timers Mode 2</span>
+<span class="kw">MOV</span> <span class="reg">TH1</span>, #<span class="num">0F6H</span>     <span class="cm">; 2400 baud</span>
+<span class="kw">MOV</span> <span class="reg">SCON</span>, #<span class="num">50H</span>     <span class="cm">; Mode 1, REN=1 (receive enabled)</span>
+<span class="kw">MOV</span> <span class="reg">IE</span>, #<span class="num">92H</span>       <span class="cm">; EA=1, ES=1 (serial int), ET0=1</span>
+<span class="kw">SETB</span> <span class="reg">TR0</span>
+<span class="kw">SETB</span> <span class="reg">TR1</span>
+<span class="lbl">BACK</span>: <span class="kw">MOV</span> <span class="reg">A</span>, <span class="reg">P1</span>     <span class="cm">; read P1</span>
+<span class="kw">MOV</span> <span class="reg">SBUF</span>, <span class="reg">A</span>        <span class="cm">; transmit</span>
+<span class="kw">SJMP</span> <span class="lbl">BACK</span>
+
+<span class="lbl">SERIAL</span>: <span class="kw">JB</span> <span class="reg">TI</span>, <span class="lbl">TX</span>   <span class="cm">; if TI set → transmit event</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, <span class="reg">SBUF</span>        <span class="cm">; receive: read buffer</span>
+<span class="kw">MOV</span> <span class="reg">P0</span>, <span class="reg">A</span>          <span class="cm">; display received byte</span>
+<span class="kw">CLR</span> <span class="reg">RI</span>             <span class="cm">; clear receive flag</span>
+<span class="kw">RETI</span>
+<span class="lbl">TX</span>: <span class="kw">CLR</span> <span class="reg">TI</span>          <span class="cm">; clear transmit flag</span>
+<span class="kw">RETI</span></code></pre>
+  <div class="warn">IE = 92H = 1001 0010: EA=1 (global enable), ES=1 (serial), ET0=1 (Timer 0)</div>
+</div>
+
+</div><!-- end s8051-serial -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 7 — LCD INTERFACE
+════════════════════════════════════════════════════ -->
+<div id="s8051-lcd" class="section">
+
+<h2>8051 — LCD (16×2) Interface</h2>
+<div class="card">
+  <div class="card-title">LCD Pin Connections (Standard)</div>
+  <table>
+    <tr><th>LCD Pin</th><th>8051 Pin</th><th>Function</th></tr>
+    <tr><td>D0–D7</td><td>P1.0–P1.7</td><td>8-bit data bus</td></tr>
+    <tr><td>RS</td><td>P2.0</td><td>Register Select: 0=Command, 1=Data</td></tr>
+    <tr><td>R/W</td><td>P2.1</td><td>Read/Write: 0=Write (always 0 for us)</td></tr>
+    <tr><td>E</td><td>P2.2</td><td>Enable: High→Low pulse to latch</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title">LCD Initialization Commands (MUST send in order)</div>
+  <table>
+    <tr><th>Command (Hex)</th><th>Meaning</th></tr>
+    <tr><td><code>38H</code></td><td>Initialize: 8-bit, 2-line, 5×7 font</td></tr>
+    <tr><td><code>0FH</code></td><td>Display ON, cursor ON, cursor blink ON</td></tr>
+    <tr><td><code>06H</code></td><td>Cursor auto-increment (move right)</td></tr>
+    <tr><td><code>01H</code></td><td>Clear display &amp; return cursor to home</td></tr>
+    <tr><td><code>80H</code></td><td>Cursor to line 1, position 1</td></tr>
+    <tr><td><code>C0H</code></td><td>Cursor to line 2, position 1</td></tr>
+    <tr><td><code>80H + n</code></td><td>Cursor to line 1, position n+1</td></tr>
+    <tr><td><code>C0H + n</code></td><td>Cursor to line 2, position n+1</td></tr>
+  </table>
+  <div class="tip">Position 4 on line 1 = 80H + 3 = <strong>83H</strong> &nbsp;|&nbsp; Position 4 on line 2 = C0H + 3 = <strong>C3H</strong></div>
+</div>
+
+<div class="card">
+  <div class="card-title">LCD Program — Display "HI"</div>
+  <pre><code><span class="cm">; P1=data bus, P2.0=RS, P2.1=R/W, P2.2=E</span>
+<span class="kw">ORG</span> <span class="num">0000H</span>
+<span class="cm">; --- INITIALIZE LCD ---</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">38H</span>         <span class="cm">; 2-line, 8-bit, 5x7</span>
+<span class="kw">ACALL</span> <span class="lbl">COMNWRT</span>       <span class="cm">; send as command</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">0FH</span>         <span class="cm">; display ON, cursor ON, blink ON</span>
+<span class="kw">ACALL</span> <span class="lbl">COMNWRT</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">01H</span>         <span class="cm">; clear display</span>
+<span class="kw">ACALL</span> <span class="lbl">COMNWRT</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">06H</span>         <span class="cm">; cursor increment right</span>
+<span class="kw">ACALL</span> <span class="lbl">COMNWRT</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="num">84H</span>         <span class="cm">; cursor: line1, position 5 (80+4=84H)</span>
+<span class="kw">ACALL</span> <span class="lbl">COMNWRT</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+
+<span class="cm">; --- WRITE DATA ---</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="str">'H'</span>          <span class="cm">; ASCII 'H' = 48H</span>
+<span class="kw">ACALL</span> <span class="lbl">DATAWRT</span>       <span class="cm">; send as data</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">MOV</span> <span class="reg">A</span>, #<span class="str">'I'</span>
+<span class="kw">ACALL</span> <span class="lbl">DATAWRT</span>
+<span class="lbl">AGAIN</span>: <span class="kw">SJMP</span> <span class="lbl">AGAIN</span>    <span class="cm">; infinite loop (stay here)</span>
+
+<span class="cm">; --- COMMAND SUBROUTINE ---</span>
+<span class="lbl">COMNWRT</span>:
+<span class="kw">MOV</span> <span class="reg">P1</span>, <span class="reg">A</span>           <span class="cm">; put command on data bus</span>
+<span class="kw">CLR</span> <span class="reg">P2.0</span>            <span class="cm">; RS=0 → command register</span>
+<span class="kw">CLR</span> <span class="reg">P2.1</span>            <span class="cm">; R/W=0 → write</span>
+<span class="kw">SETB</span> <span class="reg">P2.2</span>           <span class="cm">; E=1 (enable high)</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>         <span class="cm">; hold</span>
+<span class="kw">CLR</span> <span class="reg">P2.2</span>            <span class="cm">; E=0 → High-to-Low pulse (latches data)</span>
+<span class="kw">RET</span>
+
+<span class="cm">; --- DATA SUBROUTINE ---</span>
+<span class="lbl">DATAWRT</span>:
+<span class="kw">MOV</span> <span class="reg">P1</span>, <span class="reg">A</span>           <span class="cm">; put data on bus</span>
+<span class="kw">SETB</span> <span class="reg">P2.0</span>           <span class="cm">; RS=1 → data register</span>
+<span class="kw">CLR</span> <span class="reg">P2.1</span>            <span class="cm">; R/W=0 → write</span>
+<span class="kw">SETB</span> <span class="reg">P2.2</span>           <span class="cm">; E=1</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">CLR</span> <span class="reg">P2.2</span>            <span class="cm">; E=0 → latch</span>
+<span class="kw">RET</span>
+
+<span class="cm">; --- DELAY SUBROUTINE ---</span>
+<span class="lbl">DELAY</span>: <span class="kw">MOV</span> <span class="reg">R3</span>, #<span class="num">50</span>
+<span class="lbl">HERE2</span>: <span class="kw">MOV</span> <span class="reg">R4</span>, #<span class="num">255</span>
+<span class="lbl">HERE</span>: <span class="kw">DJNZ</span> <span class="reg">R4</span>, <span class="lbl">HERE</span>   <span class="cm">; inner loop</span>
+<span class="kw">DJNZ</span> <span class="reg">R3</span>, <span class="lbl">HERE2</span>       <span class="cm">; outer loop</span>
+<span class="kw">RET</span>
+<span class="kw">END</span></code></pre>
+</div>
+
+<div class="card">
+  <div class="card-title">LCD Program — Display "HELLO" using DPTR (Lookup Table)</div>
+  <pre><code><span class="kw">ORG</span> <span class="num">0000H</span>
+<span class="cm">; Send commands first using DPTR</span>
+<span class="kw">MOV</span> <span class="reg">DPTR</span>, #<span class="lbl">MYCOM</span>    <span class="cm">; point to command table</span>
+<span class="lbl">C1</span>: <span class="kw">CLR</span> <span class="reg">A</span>             <span class="cm">; A=0 for indexed addressing</span>
+<span class="kw">MOVC</span> <span class="reg">A</span>, @<span class="reg">A</span>+<span class="reg">DPTR</span>     <span class="cm">; A = ROM[DPTR+0]</span>
+<span class="kw">ACALL</span> <span class="lbl">COMNWRT</span>        <span class="cm">; send command</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">INC</span> <span class="reg">DPTR</span>             <span class="cm">; next command byte</span>
+<span class="kw">JZ</span> <span class="lbl">SEND_DAT</span>          <span class="cm">; if A=0 → end of table (00 terminator)</span>
+<span class="kw">SJMP</span> <span class="lbl">C1</span>
+
+<span class="lbl">SEND_DAT</span>:
+<span class="kw">MOV</span> <span class="reg">DPTR</span>, #<span class="lbl">MYDATA</span>   <span class="cm">; point to data table</span>
+<span class="lbl">D1</span>: <span class="kw">CLR</span> <span class="reg">A</span>
+<span class="kw">MOVC</span> <span class="reg">A</span>, @<span class="reg">A</span>+<span class="reg">DPTR</span>
+<span class="kw">ACALL</span> <span class="lbl">DATAWRT</span>
+<span class="kw">ACALL</span> <span class="lbl">DELAY</span>
+<span class="kw">INC</span> <span class="reg">DPTR</span>
+<span class="kw">JZ</span> <span class="lbl">AGAIN</span>             <span class="cm">; 00 terminator → done</span>
+<span class="kw">SJMP</span> <span class="lbl">D1</span>
+<span class="lbl">AGAIN</span>: <span class="kw">SJMP</span> <span class="lbl">AGAIN</span>
+
+<span class="cm">; Command table (initialized data in ROM)</span>
+<span class="lbl">MYCOM</span>: <span class="kw">DB</span> <span class="num">38H</span>, <span class="num">0FH</span>, <span class="num">01H</span>, <span class="num">06H</span>, <span class="num">80H</span>, <span class="num">00H</span>
+<span class="cm">; Data table: 'H','E','L','L','O'</span>
+<span class="lbl">MYDATA</span>: <span class="kw">DB</span> <span class="str">"HELLO"</span>, <span class="num">00H</span>  <span class="cm">; 00H = terminator</span>
+
+<span class="cm">; COMNWRT / DATAWRT / DELAY subroutines same as above</span>
+<span class="kw">END</span></code></pre>
+  <div class="tip">The <strong>00H terminator</strong> trick: JZ checks if A became 0 after MOVC, so 00H in the table signals end of string.</div>
+</div>
+
+<div class="card">
+  <div class="card-title">LCD — Key Points Summary</div>
+  <table>
+    <tr><th>Step</th><th>RS</th><th>R/W</th><th>E</th><th>Action</th></tr>
+    <tr><td>Send Command</td><td>0</td><td>0</td><td>H→L pulse</td><td>Call COMNWRT</td></tr>
+    <tr><td>Send Data</td><td>1</td><td>0</td><td>H→L pulse</td><td>Call DATAWRT</td></tr>
+    <tr><td>Read Data</td><td>1</td><td>1</td><td>L→H pulse</td><td>(usually not done)</td></tr>
+  </table>
+  <div class="warn"><strong>Remember:</strong> Always add delay between each command/data write. LCD is slow compared to the 8051!</div>
+</div>
+
+</div><!-- end s8051-lcd -->
+
+</div><!-- .container -->
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
