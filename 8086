@@ -1,0 +1,18 @@
+type "A" ENTER
+type an address ENTER, it'll go to that memory location
+now we can start typing the code
+
+after we enter our first code line, it generates an OUTPUT-CODE
+on clicking ENTER again, we see the next address
+
+repeat the process, to finish it,
+enter HLT, enter again to go next address, now hit RESET button
+
+Now the code is saved, to run it
+GO <address>
+it show's 'evaluating...'
+now again hit RESET button
+
+to check the output/value
+SB <result address> ENTER
+the value is shown along with respective result address
